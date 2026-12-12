@@ -34,16 +34,21 @@ export async function guardSwap(input: {
       error: response.error,
     };
   }
+  const verdict = config.dataMode === "mock" && assessment.verdict === "ALLOW"
+    ? "INCONCLUSIVE"
+    : assessment.verdict;
   return {
-    verdict: assessment.verdict,
-    allow: assessment.verdict === "ALLOW",
+    verdict,
+    allow: verdict === "ALLOW",
     checks: assessment.checks.map((item) => ({
       id: item.id,
       status: item.status,
       display: item.display,
     })),
     receipts: assessment.receipts,
-    explanation: response.explanation.text,
+    explanation: config.dataMode === "mock" && assessment.verdict === "ALLOW"
+      ? "INCONCLUSIVE: mock fixtures cannot authorize a real swap."
+      : response.explanation.text,
     policyVersion: policyVersion(),
     dataMode: config.dataMode,
   };

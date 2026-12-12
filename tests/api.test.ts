@@ -51,6 +51,6 @@ describe("presets API", () => {
   it("returns the preset list", async () => {
     const response = await presets();
     const body = (await response.json()) as Array<{ symbol: string }>;
-    expect(body.map((item) => item.symbol)).toEqual(["JUP", "BERN", "INUX"]);
+    expect(body.map((item) => item.symbol)).toEqual(["SAFEX", "JUP", "BERN", "INUX"]);
   });
 });

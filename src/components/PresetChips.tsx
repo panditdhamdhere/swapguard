@@ -11,6 +11,7 @@ const FACE: Record<string, { title: string; face: string }> = {
   ALLOW: { title: "Go", face: "bg-emerald-400/15 text-emerald-200" },
   WARN: { title: "Slow down", face: "bg-amber-300/15 text-amber-100" },
   BLOCK: { title: "Stop", face: "bg-rose-400/15 text-rose-100" },
+  INCONCLUSIVE: { title: "No data", face: "bg-slate-400/15 text-slate-100" },
 };
 
 export function PresetChips({
@@ -23,7 +24,7 @@ export function PresetChips({
   onPick: (preset: Preset) => void;
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-3" role="group" aria-label="Example questions">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-label="Example questions">
       {presets.map((preset) => {
         const face = FACE[preset.expected] ?? { title: preset.expected, face: "bg-white/10 text-white" };
         return (

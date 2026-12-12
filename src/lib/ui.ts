@@ -108,7 +108,9 @@ export function presetChipLabel(preset: { expected: string; symbol: string }): s
       ? "Safe example"
       : preset.expected === "WARN"
         ? "Risky example"
-        : "Dangerous example";
+        : preset.expected === "BLOCK"
+          ? "Dangerous example"
+          : "Missing data example";
   return `${name} · ${preset.symbol}`;
 }
 

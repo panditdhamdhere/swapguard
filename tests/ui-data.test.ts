@@ -58,6 +58,7 @@ describe("ui helpers", () => {
     expect(presetChipLabel({ expected: "ALLOW", symbol: "JUP" })).toBe("Safe example · JUP");
     expect(presetChipLabel({ expected: "WARN", symbol: "BERN" })).toBe("Risky example · BERN");
     expect(presetChipLabel({ expected: "BLOCK", symbol: "INUX" })).toBe("Dangerous example · INUX");
+    expect(presetChipLabel({ expected: "INCONCLUSIVE", symbol: "JUP" })).toBe("Missing data example · JUP");
     expect(showJupiterLink("ALLOW")).toBe(true);
     expect(showJupiterLink("WARN")).toBe(true);
     expect(showJupiterLink("BLOCK")).toBe(false);
@@ -70,7 +71,7 @@ describe("ui helpers", () => {
 });
 
 describe("presets in mock mode", () => {
-  it("still returns ALLOW, WARN, and BLOCK", async () => {
+  it("covers ALLOW, INCONCLUSIVE, WARN, and BLOCK", async () => {
     process.env.DATA_MODE = "mock";
     process.env.LLM_PROVIDER = "none";
     delete process.env.COINGECKO_API_KEY;

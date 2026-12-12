@@ -2,6 +2,8 @@
 
 `POST /api/guard` is the pre-trade check for another agent. It returns the same rules verdict as the chat agent. Swap only when `allow` is true. `allow` is true only for ALLOW. WARN, BLOCK, and INCONCLUSIVE all set `allow` to false. No transaction is signed or sent. This is not financial advice. Data by CoinGecko API when CoinGecko fields are present.
 
+An ALLOW requires pool liquidity, mint and freeze authority evidence, and a successful CoinGecko-to-Jupiter quote comparison. If any of those checks are unavailable or skipped, the verdict is INCONCLUSIVE unless another check already warns or blocks. Set `DATA_MODE=live`, `COINGECKO_API_KEY`, and `JUPITER_API_KEY` for live checks. The guard API turns a mock ALLOW example into INCONCLUSIVE; `allow` is always false in mock mode.
+
 ```bash
 curl -s -X POST http://localhost:3000/api/guard ^
   -H "content-type: application/json" ^

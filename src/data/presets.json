@@ -1,12 +1,22 @@
 [
   {
     "id": "allow",
-    "label": "JUP recorded from CoinGecko",
+    "label": "SAFEX synthetic example",
+    "symbol": "SAFEX",
+    "mint": "7SAFExK1vN2mPqR4sT6uVwXyZ3aBcDeFgHiJkLmNoPqR",
+    "synthetic": true,
+    "sizeUsd": 500,
+    "query": "Can I safely swap 500 USDC into SAFEX?",
+    "expected": "ALLOW"
+  },
+  {
+    "id": "inconclusive",
+    "label": "JUP recorded from CoinGecko; quote unavailable",
     "symbol": "JUP",
     "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
     "sizeUsd": 500,
     "query": "Can I safely swap 500 USDC into JUP?",
-    "expected": "ALLOW"
+    "expected": "INCONCLUSIVE"
   },
   {
     "id": "warn",

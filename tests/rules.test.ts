@@ -165,13 +165,20 @@ describe("threshold boundaries", () => {
 });
 
 describe("verdict aggregation", () => {
-  it("uses the worst status and does not treat skipped as ok", () => {
+  it("does not allow a swap when the quote check was skipped", () => {
     const result = assess(
       base({ quote: { data: null, receipts: [], skipped: true } }),
       policy,
     );
     expect(result.checks.find((item) => item.id === "price_sanity")?.status).toBe("SKIPPED");
-    expect(result.verdict).toBe("ALLOW");
+    expect(result.verdict).toBe("INCONCLUSIVE");
+  });
+
+  it("does not allow when liquidity or authority evidence is unavailable", () => {
+    const missingPool = assess(base({ pools: { data: null, receipts: [], unavailable: true } }), policy);
+    const missingAuthority = assess(base({ rpc: { data: null, receipts: [], unavailable: true } }), policy);
+    expect(missingPool.verdict).toBe("INCONCLUSIVE");
+    expect(missingAuthority.verdict).toBe("INCONCLUSIVE");
   });
 
   it("returns BLOCK when any check blocks", () => {

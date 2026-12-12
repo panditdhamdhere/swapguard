@@ -25,7 +25,7 @@ describe("guard API", () => {
     process.env.WATCH_SECRET = "watch-test-secret-value";
   });
 
-  it("allows only an ALLOW verdict", async () => {
+  it("never authorizes a swap from mock data", async () => {
     const safe = await POST(request({ mint: SAFEX, amount: 500 }, "203.0.113.51"));
     const blocked = await POST(request({ mint: RUGX, amount: 500 }, "203.0.113.52"));
     expect(safe.status).toBe(200);
@@ -33,8 +33,8 @@ describe("guard API", () => {
     const safeBody = (await safe.json()) as { allow: boolean; verdict: string; receipts: unknown[] };
     const blockedText = await blocked.text();
     const blockedBody = JSON.parse(blockedText) as { allow: boolean; verdict: string; receipts: unknown[] };
-    expect(safeBody.verdict).toBe("ALLOW");
-    expect(safeBody.allow).toBe(true);
+    expect(safeBody.verdict).toBe("INCONCLUSIVE");
+    expect(safeBody.allow).toBe(false);
     expect(blockedBody.verdict).toBe("BLOCK");
     expect(blockedBody.allow).toBe(false);
     expect(blockedBody.receipts.length).toBeGreaterThan(0);

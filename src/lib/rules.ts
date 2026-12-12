@@ -66,9 +66,15 @@ function check(input: Check): Check {
   return input;
 }
 
-function worst(statuses: Status[]): Verdict {
+const REQUIRED_CHECKS = new Set(["liquidity_depth", "token_authorities", "price_sanity"]);
+
+function worst(checks: Check[]): Verdict {
+  const statuses = checks.map((item) => item.status);
   if (statuses.includes("BLOCK")) return "BLOCK";
   if (statuses.includes("WARN")) return "WARN";
+  if (checks.some((item) => REQUIRED_CHECKS.has(item.id) && (item.status === "UNAVAILABLE" || item.status === "SKIPPED"))) {
+    return "INCONCLUSIVE";
+  }
   const unavailable = statuses.filter((status) => status === "UNAVAILABLE").length;
   if (unavailable >= 3) return "INCONCLUSIVE";
   return "ALLOW";
@@ -112,7 +118,7 @@ export function assess(inputs: AssessInputs, policy: Policy): Assessment {
     priceCheck(inputs, policy),
   ];
   return {
-    verdict: worst(checks.map((item) => item.status)),
+    verdict: worst(checks),
     checks,
     receipts,
     token: { mint: inputs.mint, symbol: inputs.symbol, name: inputs.name },
@@ -268,21 +274,21 @@ function authorityCheck(inputs: AssessInputs, policy: Policy): Check {
     ...receiptIds(inputs.tokenInfo.receipts, "mint_authority"),
     ...receiptIds(inputs.tokenInfo.receipts, "freeze_authority"),
   ];
-  if (!rpc && !info) {
+  const rpcMint = rpc ? rpc.mintAuthority !== null : null;
+  const rpcFreeze = rpc ? rpc.freezeAuthority !== null : null;
+  const cgMint = authoritySet(info?.mintAuthority);
+  const cgFreeze = authoritySet(info?.freezeAuthority);
+  if (!rpc) {
     return check({
       id: "token_authorities",
       title: "Mint and freeze authorities",
       status: "UNAVAILABLE",
       value: null,
       display: "Authority data unavailable",
-      explanation: "Neither Solana RPC nor CoinGecko returned authority fields.",
+      explanation: "Solana RPC did not provide the mint and freeze authority state.",
       receiptIds: ids,
     });
   }
-  const rpcMint = rpc ? rpc.mintAuthority !== null : null;
-  const rpcFreeze = rpc ? rpc.freezeAuthority !== null : null;
-  const cgMint = authoritySet(info?.mintAuthority);
-  const cgFreeze = authoritySet(info?.freezeAuthority);
   const disagree =
     (rpcMint !== null && cgMint !== null && rpcMint !== cgMint) ||
     (rpcFreeze !== null && cgFreeze !== null && rpcFreeze !== cgFreeze);
