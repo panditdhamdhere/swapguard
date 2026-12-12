@@ -23,3 +23,7 @@ Each cycle is appended as one JSON line in `data/watch-log.jsonl` on this comput
 Other agents can call `POST /api/guard` with a mint and an amount before they swap. `allow` is true only when the verdict is ALLOW. See `docs/AGENT_INTEGRATION.md`. Live watching needs a CoinGecko API key. Mock mode uses the labelled synthetic fixture and needs no key.
 
 The pre-trade verdict is fail-closed: missing pool liquidity, mint/freeze authority evidence, or a skipped/unavailable quote comparison prevents ALLOW. It gives INCONCLUSIVE unless another check already warns or blocks. A live ALLOW therefore needs a Jupiter API key and successful CoinGecko and Solana RPC reads. The guard API turns a mock ALLOW example into INCONCLUSIVE; mock data can never authorize a real swap.
+
+## Trading-agent preflight demo (added 12 Dec 2026)
+
+Start the app with `npm run dev`, then run `npm run agent:preflight -- <Solana mint> 500` in another terminal. The demo sends a proposed 500 USDC trade to `/api/guard`, prints the verdict and evidence count, and calls a **simulation-only** trading callback only for a live ALLOW. It never signs or sends a transaction. In mock mode every proposal stops; this is expected. Use `GUARD_BASE_URL` to point the demo at another SwapGuard deployment. The reusable client is in `src/lib/guardClient.ts`.

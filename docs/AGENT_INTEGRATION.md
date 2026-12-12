@@ -4,6 +4,8 @@
 
 An ALLOW requires pool liquidity, mint and freeze authority evidence, and a successful CoinGecko-to-Jupiter quote comparison. If any of those checks are unavailable or skipped, the verdict is INCONCLUSIVE unless another check already warns or blocks. Set `DATA_MODE=live`, `COINGECKO_API_KEY`, and `JUPITER_API_KEY` for live checks. The guard API turns a mock ALLOW example into INCONCLUSIVE; `allow` is always false in mock mode.
 
+`src/lib/guardClient.ts` provides `guardTrade(intent, execute, baseUrl)`. It calls this endpoint, validates the response, and invokes the supplied trading callback only when `dataMode=live`, `verdict=ALLOW`, and `allow=true`. If the request fails or the response is malformed, it throws without calling the callback. `npm run agent:preflight -- <mint> <USDC amount>` demonstrates this with a callback that only prints a message.
+
 ```bash
 curl -s -X POST http://localhost:3000/api/guard ^
   -H "content-type: application/json" ^
