@@ -111,92 +111,69 @@ export default function Home() {
   const traceDone = !response || visible >= response.trace.length;
 
   return (
-    <div className="min-h-full">
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-2xl bg-white text-sm font-bold text-[#070b16]">SG</span>
-            <div>
-              <p className="text-sm font-semibold">SwapGuard</p>
-              <p className="text-xs text-[#9aa6c3]">A second look before you swap</p>
-            </div>
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="topbar-inner">
+          <div className="brand" aria-label="SwapGuard home">
+            <span className="brand-mark" aria-hidden="true">S<span>G</span></span>
+            <span className="brand-name">SwapGuard</span>
+            <span className="brand-divider" aria-hidden="true" />
+            <span className="brand-context">Swap risk intelligence</span>
           </div>
-          <p className="rounded-full bg-white/10 px-3 py-1 text-xs text-[#c9d2ea]">
-            {mode === "live" ? "Live markets" : mode === "mock" ? "Saved examples" : "Starting"}
-          </p>
-        </header>
+          <span className="environment-pill"><span className="environment-dot" />{mode === "live" ? "Live markets" : mode === "mock" ? "Demo data" : "Connecting"}</span>
+        </div>
+      </header>
 
-        <section className="overflow-hidden rounded-[28px] border border-white/10 bg-[#12182b]/90 shadow-[0_24px_80px_rgba(0,0,0,0.35)]">
-          <div className="grid gap-8 p-5 sm:p-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-            <div>
-              <h1 className="max-w-xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-                Will this swap hurt you?
-              </h1>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#b7c0d8]">
-                Ask in a sentence. SwapGuard checks liquidity, holders, and who can still freeze the token, then gives you a straight answer.
-              </p>
-            </div>
-            <DataBanner text={banner} />
+      <main className="workspace">
+        <div className="page-heading">
+          <div>
+            <p className="eyebrow">TRADE PRE-FLIGHT</p>
+            <h1>Check a swap before you commit.</h1>
+            <p className="page-subtitle">An independent read on liquidity, holder concentration, and token controls.</p>
           </div>
-          <div className="border-t border-white/10 bg-black/20 p-5 sm:p-8">
-            <ChatInput value={draft} disabled={pending} onChange={setDraft} onSubmit={() => void ask(draft)} />
-            <div className="mt-3 flex items-center justify-between text-xs text-[#8b97b5]">
-              <p>{draft.length}/{MAX_CHARS}</p>
-              <button
-                type="button"
-                className="min-h-11 text-sm text-[#d5def6] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                onClick={reset}
-              >
-                Clear
-              </button>
-            </div>
-            <div className="mt-5">
-              <PresetChips
-                presets={presets}
-                disabled={pending}
-                onPick={(preset) => {
-                  setDraft(preset.query);
-                  void ask(preset.query);
-                }}
-              />
-            </div>
-          </div>
-        </section>
-
-        <div aria-live="polite" className="grid gap-5">
-          {formError ? (
-            <p className="rounded-2xl border border-rose-300/40 bg-rose-500/15 px-4 py-3 text-sm text-rose-100" role="alert">
-              {formError}
-            </p>
-          ) : null}
-          {response?.assessment && traceDone ? <VerdictCard response={response} /> : null}
-          <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
-            {pending || response ? (
-              <AgentTrace
-                events={response?.trace ?? []}
-                visibleCount={pending ? 0 : visible}
-                pending={pending}
-                slow={slow}
-                onSkip={() => {
-                  setSkip(true);
-                  setVisible(response?.trace.length ?? 0);
-                }}
-              />
-            ) : (
-              <aside className="rounded-[24px] border border-white/10 bg-white/[0.04] p-6 text-sm leading-relaxed text-[#b7c0d8]">
-                Pick a known case, or type your own. You will see the steps it took, then a color that means go, slow down, or stop.
-              </aside>
-            )}
-            {response?.assessment && traceDone ? <EvidenceReceipt response={response} /> : null}
-          </div>
+          <span className="read-only-note">Read only <span aria-hidden="true">·</span> No wallet required</span>
         </div>
 
-        <PolicyPanel />
-        <footer className="flex flex-wrap items-center justify-between gap-3 pb-4 text-sm text-[#8b97b5]">
-          <Attribution />
-          <p>Not financial advice. Nothing is signed or sent.</p>
-        </footer>
-      </div>
+        <div className="workspace-grid">
+          <div className="primary-column">
+            <section className="surface query-panel" aria-labelledby="query-title">
+              <div className="section-heading"><span className="section-index">01</span><h2 id="query-title">New assessment</h2></div>
+              <p className="field-label">Describe the swap</p>
+              <ChatInput value={draft} disabled={pending} onChange={setDraft} onSubmit={() => void ask(draft)} />
+              <div className="input-meta"><span>Include an amount and token symbol.</span><span>{draft.length}/{MAX_CHARS}</span></div>
+              <div className="examples-heading"><h3>Try a sample case</h3><button type="button" className="text-button" onClick={reset}>Clear</button></div>
+              <PresetChips presets={presets} disabled={pending} onPick={(preset) => { setDraft(preset.query); void ask(preset.query); }} />
+            </section>
+
+            <div aria-live="polite" className="result-stack">
+              {formError ? <p className="error-message" role="alert">{formError}</p> : null}
+              {response?.assessment && traceDone ? <VerdictCard response={response} /> : null}
+              {response?.assessment && traceDone ? <EvidenceReceipt response={response} /> : null}
+              {!response && !pending ? (
+                <section className="surface empty-state" aria-label="Assessment preview">
+                  <div className="empty-icon" aria-hidden="true">↗</div>
+                  <div><h2>Your assessment appears here</h2><p>Run a check to see the decision, individual risk signals, and a downloadable evidence receipt.</p></div>
+                </section>
+              ) : null}
+            </div>
+          </div>
+
+          <aside className="secondary-column" aria-label="Assessment details">
+            <section className="surface context-panel">
+              <div className="section-heading"><span className="section-index">02</span><h2>Data context</h2></div>
+              <DataBanner text={banner} />
+              <p className="context-copy">Every decision is tied to the data available for that check. Saved cases are for demonstration and may differ from current markets.</p>
+            </section>
+            {pending || response ? (
+              <AgentTrace events={response?.trace ?? []} visibleCount={pending ? 0 : visible} pending={pending} slow={slow} onSkip={() => { setSkip(true); setVisible(response?.trace.length ?? 0); }} />
+            ) : (
+              <section className="surface process-panel"><div className="section-heading"><span className="section-index">03</span><h2>What gets checked</h2></div><ol><li>Market depth and trade impact</li><li>Holder concentration and activity</li><li>Mint and freeze authority</li></ol></section>
+            )}
+            <PolicyPanel />
+          </aside>
+        </div>
+      </main>
+      <footer className="footer"><div><span>© SwapGuard</span><span>Research tool. Not financial advice.</span></div><Attribution /></footer>
     </div>
   );
 }

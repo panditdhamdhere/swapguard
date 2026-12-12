@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#070b16] text-[#eef3ff]">{children}</body>
+      <body>{children}</body>
     </html>
   );
 }
