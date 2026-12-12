@@ -165,6 +165,27 @@ describe("threshold boundaries", () => {
 });
 
 describe("verdict aggregation", () => {
+  it.each([null, "unknown", "unexpected", "  "])(
+    "does not allow when honeypot evidence is %s",
+    (isHoneypot) => {
+      const result = assess(
+        base({ tokenInfo: okSection({ ...base().tokenInfo.data!, isHoneypot }, "is_honeypot") }),
+        policy,
+      );
+      expect(result.checks.find((item) => item.id === "honeypot")?.status).toBe("UNAVAILABLE");
+      expect(result.verdict).toBe("INCONCLUSIVE");
+    },
+  );
+
+  it.each(["no", "false", "NO "])("accepts an explicit negative honeypot flag (%s)", (isHoneypot) => {
+    const result = assess(
+      base({ tokenInfo: okSection({ ...base().tokenInfo.data!, isHoneypot }, "is_honeypot") }),
+      policy,
+    );
+    expect(result.checks.find((item) => item.id === "honeypot")?.status).toBe("OK");
+    expect(result.verdict).toBe("ALLOW");
+  });
+
   it("does not allow a swap when the quote check was skipped", () => {
     const result = assess(
       base({ quote: { data: null, receipts: [], skipped: true } }),

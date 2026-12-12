@@ -66,7 +66,7 @@ function check(input: Check): Check {
   return input;
 }
 
-const REQUIRED_CHECKS = new Set(["liquidity_depth", "token_authorities", "price_sanity"]);
+const REQUIRED_CHECKS = new Set(["liquidity_depth", "token_authorities", "honeypot", "price_sanity"]);
 
 function worst(checks: Check[]): Verdict {
   const statuses = checks.map((item) => item.status);
@@ -335,15 +335,15 @@ function honeypotCheck(inputs: AssessInputs): Check {
       receiptIds: ids,
     });
   }
-  const text = String(raw).toLowerCase();
-  let status: Status = "OK";
-  let display = "Not flagged as a honeypot";
+  const text = String(raw).trim().toLowerCase();
+  let status: Status = "UNAVAILABLE";
+  let display = "Honeypot status unknown";
   if (text === "yes" || text === "true") {
     status = "BLOCK";
     display = "Flagged as a honeypot";
-  } else if (text === "unknown") {
-    status = "UNAVAILABLE";
-    display = "Honeypot status unknown";
+  } else if (text === "no" || text === "false") {
+    status = "OK";
+    display = "Not flagged as a honeypot";
   }
   return check({
     id: "honeypot",
