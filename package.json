@@ -14,6 +14,7 @@
     "pick:demos": "tsx scripts/pick-demo-tokens.ts",
     "agent:cli": "tsx scripts/agent-cli.ts",
     "agent:preflight": "node --import tsx scripts/trade-agent-demo.ts",
+    "live:smoke": "node --import tsx scripts/live-smoke.ts",
     "watch": "tsx scripts/watch.ts",
     "watch:once": "tsx scripts/watch.ts --once"
   },

@@ -27,3 +27,7 @@ The pre-trade verdict is fail-closed: missing pool liquidity, mint/freeze author
 ## Trading-agent preflight demo (added 12 Dec 2026)
 
 Start the app with `npm run dev`, then run `npm run agent:preflight -- <Solana mint> 500` in another terminal. The demo sends a proposed 500 USDC trade to `/api/guard`, prints the verdict and evidence count, and calls a **simulation-only** trading callback only for a live ALLOW. It never signs or sends a transaction. In mock mode every proposal stops; this is expected. Use `GUARD_BASE_URL` to point the demo at another SwapGuard deployment. The reusable client is in `src/lib/guardClient.ts`.
+
+## Live smoke check
+
+Set `COINGECKO_API_KEY` and `JUPITER_API_KEY` in `.env.local`, then run `npm run live:smoke` (or append a Solana mint). It checks a 10 USDC intent and fails unless the decision contains live CoinGecko, Solana RPC, and Jupiter receipts. It prints only the verdict, source names, check statuses, and receipt count; it never signs or sends a transaction. A BLOCK or WARN can be a valid smoke result because this checks evidence availability, not whether a token is safe. The GitHub **Live smoke** workflow can be run manually after adding both keys as repository secrets. Do not use mock fixtures as evidence that the live path works.

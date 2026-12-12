@@ -1,0 +1,29 @@
+name: Live smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      mint:
+        description: Solana mint to check (defaults to JUP)
+        required: false
+        type: string
+
+jobs:
+  live-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DATA_MODE: live
+      COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+      COINGECKO_API_PLAN: pro
+      JUPITER_API_KEY: ${{ secrets.JUPITER_API_KEY }}
+      SOLANA_RPC_URL: ${{ vars.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com' }}
+      SMOKE_MINT: ${{ inputs.mint }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run live:smoke -- "$SMOKE_MINT"
