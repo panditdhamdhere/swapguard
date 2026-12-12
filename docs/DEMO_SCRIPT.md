@@ -16,7 +16,7 @@ Choose the JUP missing-data sample. Show INCONCLUSIVE and the skipped Jupiter qu
 
 ## 1:50–2:25 — Agent and autonomy
 
-In a terminal, run `npm run agent:preflight -- JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN 500` against the demo app. Show that mock data stops the simulated trading callback. Then show `GET /api/watch/latest` after a watch cycle. Explain that the scheduled watcher checks new Solana pools without a user prompt; only claim scheduled operation if the deployed workflow and Redis are configured and a recent report exists.
+In a terminal, run `npm run agent:preflight -- JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN 500` against the demo app. Show that mock data stops the simulated trading callback. Open `/radar` to show the latest cycle, scan time, and a token's evidence. Explain that the scheduled watcher checks new Solana pools without a user prompt; only claim scheduled operation if the deployed workflow and Redis are configured and a recent report exists.
 
 ## 2:25–3:00 — Live proof and limits
 

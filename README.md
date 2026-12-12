@@ -48,6 +48,8 @@ The app can be deployed as a Next.js project on Vercel. Follow the [deployment a
 
 SwapGuard can watch new Solana pools without anyone typing a question. `npm run watch` checks the newest pools every `WATCH_INTERVAL_MINUTES` (default 5). `npm run watch:once` checks once. For each new pool it skips SOL, USDC, and USDT, then runs the same safety checks as the chat agent for a 500 USDC trade and records ALLOW, WARN, BLOCK, or INCONCLUSIVE with the evidence receipts. It never signs or sends a transaction.
 
+Open `/radar` to see the latest cycle, its completion time, per-token verdicts, and the evidence behind each result. In mock mode the feed is labelled as a synthetic demo; in live mode it shows the most recently stored report.
+
 Each cycle is appended as one JSON line in `data/watch-log.jsonl` on this computer (that file is not committed). On Vercel, connect Upstash Redis and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` to persist the latest report and prevent overlapping runs across function instances. Live Vercel watch fails if storage is missing. `POST /api/watch/run` runs one cycle; on Vercel it requires the `x-watch-secret` header matching `WATCH_SECRET`. `GET /api/watch/latest` returns the stored report.
 
 The `Watch Solana pools` GitHub Actions workflow calls the deployed endpoint every 15 minutes and can also be run manually. Set the repository variable `WATCH_BASE_URL` to the production app URL and the repository secret `WATCH_SECRET` to the same value configured on Vercel. GitHub schedules can be delayed, so the report's `finishedAt` timestamp is the source of truth for freshness. The schedule and persistence start working only after the deployment, Redis connection, and secrets are configured.

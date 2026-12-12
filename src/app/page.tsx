@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AgentTrace } from "@/components/AgentTrace";
 import { Attribution } from "@/components/Attribution";
@@ -120,6 +121,10 @@ export default function Home() {
             <span className="brand-divider" aria-hidden="true" />
             <span className="brand-context">Swap risk intelligence</span>
           </div>
+          <nav className="top-nav" aria-label="Primary navigation">
+            <Link className="top-nav-link active" aria-current="page" href="/">Assess</Link>
+            <Link className="top-nav-link" href="/radar">Risk feed</Link>
+          </nav>
           <span className="environment-pill"><span className="environment-dot" />{mode === "live" ? "Live markets" : mode === "mock" ? "Demo data" : "Connecting"}</span>
         </div>
       </header>
