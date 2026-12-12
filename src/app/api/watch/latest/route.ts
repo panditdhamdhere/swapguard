@@ -3,7 +3,7 @@ import { getLatestWatchReport, runWatchCycle } from "@/lib/watch";
 
 export async function GET(): Promise<Response> {
   try {
-    const existing = getLatestWatchReport();
+    const existing = await getLatestWatchReport();
     const report =
       existing ??
       (getConfig().dataMode === "mock" ? await runWatchCycle() : null);

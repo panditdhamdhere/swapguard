@@ -9,6 +9,7 @@ import { loadPolicy } from "@/lib/policy";
 import { getNewPools, type PoolRow } from "@/lib/providers/coingecko";
 import { receipt } from "@/lib/providers/receipts";
 import type { Assessment, Verdict } from "@/lib/types";
+import { loadStoredReport, saveStoredReport } from "@/lib/watchStore";
 
 const SKIPPED_BASES = new Set<string>([MINTS.SOL, MINTS.USDC, MINTS.USDT]);
 const LIVE_GAP_MS = 400;
@@ -38,8 +39,8 @@ export type WatchReport = {
 
 let latestReport: WatchReport | null = null;
 
-export function getLatestWatchReport(): WatchReport | null {
-  return latestReport;
+export async function getLatestWatchReport(): Promise<WatchReport | null> {
+  return (await loadStoredReport()) ?? latestReport;
 }
 
 export function policyVersion(): string {
@@ -67,7 +68,8 @@ export function pickWatchTargets(
   return picked;
 }
 
-export function persistWatchReport(report: WatchReport): void {
+export async function persistWatchReport(report: WatchReport): Promise<void> {
+  await saveStoredReport(report);
   if (process.env.VERCEL === "1") return;
   const file =
     process.env.WATCH_LOG_PATH ??
@@ -174,7 +176,7 @@ export async function runWatchCycle(options?: {
     results,
     counts,
   };
+  await persistWatchReport(report);
   latestReport = report;
-  persistWatchReport(report);
   return report;
 }

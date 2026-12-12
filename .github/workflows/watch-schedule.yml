@@ -1,0 +1,28 @@
+name: Watch Solana pools
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: swapguard-watch
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      WATCH_BASE_URL: ${{ vars.WATCH_BASE_URL }}
+      WATCH_SECRET: ${{ secrets.WATCH_SECRET }}
+    steps:
+      - name: Run protected watch cycle
+        run: |
+          set -euo pipefail
+          test -n "$WATCH_BASE_URL" || { echo "Set WATCH_BASE_URL repository variable"; exit 1; }
+          test -n "$WATCH_SECRET" || { echo "Set WATCH_SECRET repository secret"; exit 1; }
+          curl --fail-with-body --silent --show-error --max-time 240 \
+            -X POST -H "x-watch-secret: $WATCH_SECRET" \
+            "${WATCH_BASE_URL%/}/api/watch/run" \
+            | node -e 'let s="";process.stdin.on("data",x=>s+=x);process.stdin.on("end",()=>{const r=JSON.parse(s);console.log(JSON.stringify({cycleId:r.cycleId,finishedAt:r.finishedAt,scanned:r.scanned,counts:r.counts}))})'
