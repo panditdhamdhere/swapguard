@@ -1,6 +1,5 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { z } from "zod";
+import policy from "../../policy.json";
 
 const thresholdSchema = z.object({
   warn: z.number(),
@@ -24,9 +23,6 @@ export const policySchema = z.object({
 
 export type Policy = z.infer<typeof policySchema>;
 
-export function loadPolicy(
-  filePath = path.join(process.cwd(), "policy.json"),
-): Policy {
-  const raw: unknown = JSON.parse(readFileSync(filePath, "utf8"));
-  return policySchema.parse(raw);
+export function loadPolicy(): Policy {
+  return policySchema.parse(policy);
 }

@@ -1,8 +1,34 @@
 # SwapGuard
 
+**A pre-trade safety agent for Solana swaps.** Give it a token and trade size; it checks market depth, token controls, holder concentration, and quote sanity, then returns a verdict with source-level receipts. Agents can call the guard before invoking a trading callback. SwapGuard never signs or sends a transaction.
+
+![SwapGuard assessment workspace](docs/screenshots/assessment-empty.jpg)
+
+## Hackathon demo
+
+This entry targets the [Long Tail: AI Agents with CoinGecko Data](https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data) track. The three screenshots below use labelled demo fixtures. They are examples of the interface, **not live market verdicts**.
+
+| Blocked swap | Missing evidence |
+| --- | --- |
+| ![A blocked INUX swap with liquidity evidence](docs/screenshots/assessment-block.jpg) | ![An inconclusive JUP swap when required evidence is missing](docs/screenshots/assessment-inconclusive.jpg) |
+
+The [three-minute demo script](docs/DEMO_SCRIPT.md) covers the product, its autonomous watcher, the agent preflight, and evidence provenance. A public demo video and live deployment URL must be added before submission; neither is claimed here.
+
 SwapGuard is a chat agent for the Long Tail hackathon. Ask whether a swap such as "Can I safely swap 500 USDC into a token?" looks safe. CoinGecko on-chain data, Solana RPC, and an optional Jupiter quote feed a deterministic rules engine that returns ALLOW, WARN, or BLOCK with an evidence receipt. An LLM only explains that verdict, and every number in the explanation is checked against the receipt.
 
 Status: in development. No swap is ever signed or sent. This is not financial advice. Data by CoinGecko API where CoinGecko data is shown.
+
+## What was built for this hackathon
+
+The new feature in this fork is a fail-closed guard for agent trades, with a simulation-only trading-agent preflight. This work also adds a focused assessment UI, an opt-in live smoke check, and scheduling and durable storage support for the existing watcher. These changes were made from 12 Dec 2026 onward; see the pull request history for the exact diff.
+
+## How CoinGecko API is used
+
+In live mode, CoinGecko's Solana onchain endpoints provide token information and security flags, top pools and their liquidity, top holders, token price, and new pools for the watcher. These values drive the policy checks and appear in evidence receipts with source fields and timestamps. Missing data yields WARN, BLOCK, or INCONCLUSIVE according to the policy; it is never invented. See [API notes](docs/API_NOTES.md) for endpoint and field details.
+
+## How Solana is used
+
+SwapGuard reads Solana mint accounts through `getAccountInfo` with `jsonParsed` encoding to check mint and freeze authorities. The autonomous watcher discovers new Solana pools and evaluates their base tokens. The guard accepts Solana mint addresses for proposed trades. It does not connect a wallet, sign, or send transactions.
 
 ## Quickstart
 
@@ -13,6 +39,10 @@ npm run dev
 ```
 
 On Windows PowerShell, copy the example env with `Copy-Item .env.example .env.local`. Leave `DATA_MODE=mock` to run on labelled synthetic fixtures with no network calls. Open http://localhost:3000.
+
+## Deployment
+
+The app can be deployed as a Next.js project on Vercel. Follow the [deployment and activation steps](docs/DEPLOYMENT.md). A mock-mode preview can show the UI, but it does not establish that the live agent or scheduled watcher works.
 
 ## Autonomous mode
 

@@ -1,7 +1,9 @@
+import { connection } from "next/server";
 import { getConfig, redact } from "@/lib/config";
 import { getLatestWatchReport, runWatchCycle } from "@/lib/watch";
 
 export async function GET(): Promise<Response> {
+  await connection();
   try {
     const existing = await getLatestWatchReport();
     const report =

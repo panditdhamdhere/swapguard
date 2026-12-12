@@ -10,6 +10,9 @@ export function VerdictCard({ response }: { response: AgentResponse }) {
   const mainSignal =
     assessment.checks.find((check) => check.status === "BLOCK") ??
     assessment.checks.find((check) => check.status === "WARN") ??
+    (assessment.verdict === "INCONCLUSIVE"
+      ? assessment.checks.find((check) => check.id === "price_sanity" && check.status === "SKIPPED")
+      : undefined) ??
     assessment.checks.find((check) => check.status === "UNAVAILABLE") ??
     assessment.checks[0];
 
